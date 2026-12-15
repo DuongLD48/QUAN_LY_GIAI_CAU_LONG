@@ -68,10 +68,6 @@ function renderAdminMatches() {
       ? `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-black text-xs shrink-0">${teamA.code}</span> <span class="font-bold text-white text-xs truncate" title="${teamA.name}">${teamA.name}</span>`
       : `<span class="font-bold text-white text-xs truncate" title="${teamA.name}">${teamA.name}</span>`;
 
-    const teamBLabel = teamB.code && teamB.code !== teamB.name 
-      ? `<span class="font-bold text-white text-xs truncate" title="${teamB.name}">${teamB.name}</span> <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-black text-xs shrink-0">${teamB.code}</span>`
-      : `<span class="font-bold text-white text-xs truncate" title="${teamB.name}">${teamB.name}</span>`;
-
     const matchNum = m.matchNo || (m.id ? String(m.id).replace(/\D/g, '') : '') || m.id || '?';
     const courtText = m.court ? `Sân ${m.court}` : '';
     const timeText = m.time || '';
@@ -83,99 +79,104 @@ function renderAdminMatches() {
     const teamBRaw = teamsMap[normalizeTeamId ? normalizeTeamId(m.teamB) : m.teamB];
     const femaleAName = teamARaw && typeof getTeamMembersByRole === 'function' ? (getTeamMembersByRole(teamARaw).mb?.name || '') : '';
     const femaleBName = teamBRaw && typeof getTeamMembersByRole === 'function' ? (getTeamMembersByRole(teamBRaw).mb?.name || '') : '';
-    const maleSelectAHtml = (isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function')
-      ? `<div class="flex items-center gap-1 flex-wrap justify-start md:justify-end">
-           <select class="admin-male-select-inline bg-slate-950 border border-purple-700/60 rounded px-1.5 py-0.5 text-[10px] text-purple-200 font-medium focus:outline-none focus:border-purple-400" data-match-id="${m.id}" data-team="a" title="Chọn VĐV Nam Đội A (Nữ cố định)">
+
+    const teamABlock = (isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function')
+      ? `<div class="flex items-center gap-1.5 min-w-0 justify-start md:justify-end flex-wrap sm:flex-nowrap">
+           <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-black text-xs shrink-0">${teamA.code}</span>
+           <select class="admin-male-select-inline bg-slate-950 border border-slate-700 hover:border-cyan-500/60 rounded-md px-1.5 py-0.5 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400 max-w-[130px] truncate" data-match-id="${m.id}" data-team="a" title="Chọn VĐV Nam Đội A (Nữ cố định: ${femaleAName})">
              ${buildMixedMaleOptionsHtml(m.teamA, m.maleRoleA || '', false)}
            </select>
-           ${femaleAName ? `<span class="text-[10px] text-pink-300 bg-pink-950/50 border border-pink-700/40 px-1.5 py-0.5 rounded whitespace-nowrap" title="VĐV Nữ cố định">Nữ: ${femaleAName}</span>` : ''}
+           ${femaleAName ? `<span class="text-slate-300 font-medium whitespace-nowrap shrink-0" title="VĐV Nữ cố định">/ ${femaleAName}</span>` : ''}
          </div>`
-      : '';
-    const maleSelectBHtml = (isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function')
-      ? `<div class="flex items-center gap-1 flex-wrap justify-end md:justify-start">
-           <select class="admin-male-select-inline bg-slate-950 border border-purple-700/60 rounded px-1.5 py-0.5 text-[10px] text-purple-200 font-medium focus:outline-none focus:border-purple-400" data-match-id="${m.id}" data-team="b" title="Chọn VĐV Nam Đội B (Nữ cố định)">
+      : `<div class="flex items-center gap-1.5 justify-start md:justify-end min-w-0">${teamALabel}</div>`;
+
+    const teamBBlock = (isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function')
+      ? `<div class="flex items-center gap-1.5 min-w-0 justify-start flex-wrap sm:flex-nowrap">
+           <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-black text-xs shrink-0">${teamB.code}</span>
+           <select class="admin-male-select-inline bg-slate-950 border border-slate-700 hover:border-cyan-500/60 rounded-md px-1.5 py-0.5 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400 max-w-[130px] truncate" data-match-id="${m.id}" data-team="b" title="Chọn VĐV Nam Đội B (Nữ cố định: ${femaleBName})">
              ${buildMixedMaleOptionsHtml(m.teamB, m.maleRoleB || '', false)}
            </select>
-           ${femaleBName ? `<span class="text-[10px] text-pink-300 bg-pink-950/50 border border-pink-700/40 px-1.5 py-0.5 rounded whitespace-nowrap" title="VĐV Nữ cố định">Nữ: ${femaleBName}</span>` : ''}
+           ${femaleBName ? `<span class="text-slate-300 font-medium whitespace-nowrap shrink-0" title="VĐV Nữ cố định">/ ${femaleBName}</span>` : ''}
          </div>`
-      : '';
+      : `<div class="flex items-center gap-1.5 justify-start md:justify-start min-w-0">
+           ${teamB.code && teamB.code !== teamB.name
+             ? `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono font-black text-xs shrink-0 md:order-2">${teamB.code}</span> <span class="font-bold text-white text-xs truncate md:order-1" title="${teamB.name}">${teamB.name}</span>`
+             : `<span class="font-bold text-white text-xs truncate" title="${teamB.name}">${teamB.name}</span>`}
+         </div>`;
+
+    const catBadgeHtml = (() => {
+      const subTypeLabel = m.subType || (m.code ? m.code.split('-')[1] : '');
+      if (subTypeLabel === 'Ab' || m.code?.includes('Ab')) {
+        return '<span class="text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-800/50 font-semibold shrink-0">Nam A + Nữ b</span>';
+      } else if (subTypeLabel === 'ab' || m.code?.includes('ab')) {
+        return '<span class="text-[10px] text-cyan-300 px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/50 font-semibold shrink-0">Nam a + Nữ b</span>';
+      } else if (subTypeLabel === 'Aa' || m.code?.includes('Aa') || m.category === 'men') {
+        return '<span class="text-[10px] text-blue-300 px-1.5 py-0.5 rounded bg-blue-950/80 border border-blue-800/50 font-semibold shrink-0">Đôi Nam (A+a)</span>';
+      } else {
+        return '<span class="text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-800/50 font-semibold shrink-0">Đôi Nam Nữ</span>';
+      }
+    })();
 
     html += `
-      <div class="bg-slate-800/90 hover:bg-slate-800 rounded-xl border ${isPlaying ? 'border-blue-500 ring-1 ring-blue-500/30' : isCompleted ? 'border-emerald-900/60' : 'border-slate-700/80'} p-2.5 sm:p-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 sm:gap-3 transition shadow-sm" data-match-id="${m.id}">
+      <div class="bg-slate-800/90 hover:bg-slate-800 rounded-xl border ${isPlaying ? 'border-blue-500 ring-1 ring-blue-500/30' : isCompleted ? 'border-emerald-900/60' : 'border-slate-700/80'} p-2.5 sm:p-3 grid grid-cols-[1fr_auto] md:grid-cols-[205px_minmax(0,1fr)_44px_10px_44px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 transition shadow-sm" data-match-id="${m.id}">
         
-        <!-- Cột Trái: Mã trận & Sân & Giờ -->
-        <div class="flex items-center space-x-2 shrink-0">
+        <!-- Cột 1: Mã trận & Sân & Giờ -->
+        <div class="col-start-1 row-start-1 flex items-center gap-1.5 flex-wrap min-w-0">
           <span class="font-extrabold text-xs text-white bg-slate-700/80 px-2 py-0.5 rounded font-mono shrink-0">#${matchNum}</span>
           ${courtText ? `<span class="text-xs text-cyan-400 font-mono font-bold shrink-0">${courtText}</span>` : ''}
           ${timeText ? `<span class="text-xs text-slate-400 font-mono shrink-0">${timeText}</span>` : ''}
-          ${(() => {
-            const subTypeLabel = m.subType || (m.code ? m.code.split('-')[1] : '');
-            if (subTypeLabel === 'Ab' || m.code?.includes('Ab')) {
-              return '<span class="text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-800/50 font-semibold shrink-0">Nam A + Nữ b</span>';
-            } else if (subTypeLabel === 'ab' || m.code?.includes('ab')) {
-              return '<span class="text-[10px] text-cyan-300 px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/50 font-semibold shrink-0">Nam a + Nữ b</span>';
-            } else if (subTypeLabel === 'Aa' || m.code?.includes('Aa') || m.category === 'men') {
-              return '<span class="text-[10px] text-blue-300 px-1.5 py-0.5 rounded bg-blue-950/80 border border-blue-800/50 font-semibold shrink-0">Đôi Nam (A+a)</span>';
-            } else {
-              return '<span class="text-[10px] text-purple-300 px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-800/50 font-semibold shrink-0">Đôi Nam Nữ</span>';
-            }
-          })()}
+          ${catBadgeHtml}
         </div>
 
-        <!-- Cột Giữa: Cặp Đấu & Điểm Số Inline -->
-        <div class="flex-grow flex items-center justify-between md:justify-center gap-2 sm:gap-3 min-w-0">
-          <!-- Đội A -->
-          <div class="flex-1 flex flex-col items-start md:items-end gap-1 min-w-0">
-            <div class="flex items-center gap-1.5 justify-start md:justify-end min-w-0 max-w-full">
-              ${teamALabel}
-            </div>
-            ${maleSelectAHtml}
-          </div>
-
-          <!-- Cụm Nhập Điểm Gọn -->
-          <div class="flex items-center space-x-1.5 shrink-0 bg-slate-900/90 px-2 py-1 rounded-lg border border-slate-700/80">
-            <input 
-              type="number" 
-              class="admin-score-input-inline w-11 bg-slate-950 border border-slate-700 rounded text-center text-white font-mono font-black text-sm py-1 focus:outline-none focus:border-blue-500" 
-              value="${s1.a}" 
-              data-match-id="${m.id}" 
-              data-team="a"
-              min="0" max="99"
-            >
-            <span class="text-slate-500 font-bold text-xs">-</span>
-            <input 
-              type="number" 
-              class="admin-score-input-inline w-11 bg-slate-950 border border-slate-700 rounded text-center text-white font-mono font-black text-sm py-1 focus:outline-none focus:border-blue-500" 
-              value="${s1.b}" 
-              data-match-id="${m.id}" 
-              data-team="b"
-              min="0" max="99"
-            >
-          </div>
-
-          <!-- Đội B -->
-          <div class="flex-1 flex flex-col items-end md:items-start gap-1 min-w-0">
-            <div class="flex items-center gap-1.5 justify-end md:justify-start min-w-0 max-w-full">
-              ${teamBLabel}
-            </div>
-            ${maleSelectBHtml}
-          </div>
+        <!-- Đội A -->
+        <div class="col-start-1 row-start-2 md:col-start-2 md:row-start-1 min-w-0">
+          ${teamABlock}
         </div>
 
-        <!-- Cột Phải: Trạng Thái & Thao Tác -->
-        <div class="flex items-center justify-end space-x-2 shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-slate-700/50">
+        <!-- Điểm Đội A -->
+        <div class="col-start-2 row-start-2 md:col-start-3 md:row-start-1 flex justify-end md:justify-center">
+          <input 
+            type="number" 
+            class="admin-score-input-inline w-11 bg-slate-950 border border-slate-700 rounded-lg text-center text-white font-mono font-black text-sm py-1 focus:outline-none focus:border-blue-500" 
+            value="${s1.a}" 
+            data-match-id="${m.id}" 
+            data-team="a"
+            min="0" max="99"
+          >
+        </div>
+
+        <!-- Dấu gạch giữa (chỉ hiện Desktop) -->
+        <span class="hidden md:block md:col-start-4 md:row-start-1 text-center text-slate-500 font-bold">-</span>
+
+        <!-- Điểm Đội B -->
+        <div class="col-start-2 row-start-3 md:col-start-5 md:row-start-1 flex justify-end md:justify-center">
+          <input 
+            type="number" 
+            class="admin-score-input-inline w-11 bg-slate-950 border border-slate-700 rounded-lg text-center text-white font-mono font-black text-sm py-1 focus:outline-none focus:border-blue-500" 
+            value="${s1.b}" 
+            data-match-id="${m.id}" 
+            data-team="b"
+            min="0" max="99"
+          >
+        </div>
+
+        <!-- Đội B -->
+        <div class="col-start-1 row-start-3 md:col-start-6 md:row-start-1 min-w-0">
+          ${teamBBlock}
+        </div>
+
+        <!-- Trạng Thái & Thao Tác -->
+        <div class="col-span-2 row-start-4 md:col-span-1 md:col-start-7 md:row-start-1 flex items-center justify-end gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-700/50">
           <select class="admin-status-select-inline bg-slate-900 border border-slate-700 rounded-lg text-xs py-1 px-2 text-slate-200 font-semibold focus:outline-none" data-match-id="${m.id}">
             <option value="scheduled" ${m.status === 'scheduled' ? 'selected' : ''}>Sắp đấu</option>
             <option value="playing" ${m.status === 'playing' ? 'selected' : ''}>Đang đấu</option>
             <option value="completed" ${m.status === 'completed' ? 'selected' : ''}>Đã xong</option>
           </select>
 
-          <!-- Nút Lưu Nhanh Inline -->
           <button class="btn-save-score-inline py-1 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition shadow-sm" data-match-id="${m.id}" title="Lưu điểm dòng này">
             <i class="fa-solid fa-floppy-disk"></i>
           </button>
 
-          <!-- Nút Mở Modal Chi Tiết (Cho trận 3 set hoặc xem chi tiết) -->
           <button class="btn-open-score py-1 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs transition" data-match-id="${m.id}" title="Nhập điểm chi tiết 3 set">
             <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px]"></i>
           </button>

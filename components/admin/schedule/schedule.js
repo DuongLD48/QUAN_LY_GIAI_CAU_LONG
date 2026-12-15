@@ -26,10 +26,10 @@ function renderScheduleGroupPairHtml(m, teams, teamsMap, isMobile) {
   }).join('');
 
   const maleOptionsA = isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function'
-    ? buildMixedMaleOptionsHtml(m.teamA, m.maleRoleA || '', true)
+    ? buildMixedMaleOptionsHtml(m.teamA, m.maleRoleA || '', false)
     : '';
   const maleOptionsB = isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function'
-    ? buildMixedMaleOptionsHtml(m.teamB, m.maleRoleB || '', true)
+    ? buildMixedMaleOptionsHtml(m.teamB, m.maleRoleB || '', false)
     : '';
   const femaleA = isMixedGroup ? getTeamFemaleName(teamsMap, m.teamA) : '';
   const femaleB = isMixedGroup ? getTeamFemaleName(teamsMap, m.teamB) : '';
@@ -38,34 +38,34 @@ function renderScheduleGroupPairHtml(m, teams, teamsMap, isMobile) {
     return `
       <div class="space-y-2">
         <div class="space-y-1">
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] text-slate-400 w-8 font-bold">Đội A:</span>
-            <select class="select-team-a flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 w-9 font-bold shrink-0">Đội A:</span>
+            <select class="select-team-a flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-medium focus:outline-none min-w-0">
               ${buildTeamOptions(m.teamA)}
             </select>
           </div>
           ${isMixedGroup ? `
-            <div class="flex items-center gap-1.5 pl-9 flex-wrap">
-              <select class="select-male-a flex-1 min-w-[140px] bg-slate-900 border border-purple-700/60 rounded-lg px-2 py-1 text-purple-200 text-[11px] font-medium focus:outline-none focus:border-purple-400">
+            <div class="flex items-center gap-1.5 pl-10">
+              <select class="select-male-a flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400">
                 ${maleOptionsA}
               </select>
-              <span class="fixed-female-a text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap">Nữ cố định: ${femaleA}</span>
+              <span class="fixed-female-a text-slate-300 font-medium whitespace-nowrap shrink-0">/ ${femaleA}</span>
             </div>
           ` : ''}
         </div>
         <div class="space-y-1">
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] text-slate-400 w-8 font-bold">Đội B:</span>
-            <select class="select-team-b flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 w-9 font-bold shrink-0">Đội B:</span>
+            <select class="select-team-b flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-medium focus:outline-none min-w-0">
               ${buildTeamOptions(m.teamB)}
             </select>
           </div>
           ${isMixedGroup ? `
-            <div class="flex items-center gap-1.5 pl-9 flex-wrap">
-              <select class="select-male-b flex-1 min-w-[140px] bg-slate-900 border border-purple-700/60 rounded-lg px-2 py-1 text-purple-200 text-[11px] font-medium focus:outline-none focus:border-purple-400">
+            <div class="flex items-center gap-1.5 pl-10">
+              <select class="select-male-b flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400">
                 ${maleOptionsB}
               </select>
-              <span class="fixed-female-b text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap">Nữ cố định: ${femaleB}</span>
+              <span class="fixed-female-b text-slate-300 font-medium whitespace-nowrap shrink-0">/ ${femaleB}</span>
             </div>
           ` : ''}
         </div>
@@ -75,30 +75,30 @@ function renderScheduleGroupPairHtml(m, teams, teamsMap, isMobile) {
 
   return `
     <div class="flex items-start gap-2">
-      <div class="space-y-1">
-        <select class="select-team-a bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
+      <div class="w-[185px] space-y-1">
+        <select class="select-team-a w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-medium focus:outline-none">
           ${buildTeamOptions(m.teamA)}
         </select>
         ${isMixedGroup ? `
-          <div class="flex items-center gap-1">
-            <select class="select-male-a bg-slate-950 border border-purple-700/60 rounded-lg px-1.5 py-0.5 text-purple-200 text-[10px] font-medium max-w-[160px] focus:outline-none focus:border-purple-400" title="Chọn VĐV Nam đánh Đôi Nam Nữ">
+          <div class="flex items-center gap-1.5">
+            <select class="select-male-a flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400" title="Chọn VĐV Nam (Nữ cố định)">
               ${maleOptionsA}
             </select>
-            <span class="fixed-female-a text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap" title="VĐV Nữ cố định của đội">Nữ: ${femaleA}</span>
+            <span class="fixed-female-a text-slate-300 font-medium whitespace-nowrap shrink-0" title="VĐV Nữ cố định">/ ${femaleA}</span>
           </div>
         ` : ''}
       </div>
-      <span class="text-slate-400 font-bold pt-1">vs</span>
-      <div class="space-y-1">
-        <select class="select-team-b bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
+      <span class="text-slate-500 font-bold pt-1.5 shrink-0">vs</span>
+      <div class="w-[185px] space-y-1">
+        <select class="select-team-b w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-medium focus:outline-none">
           ${buildTeamOptions(m.teamB)}
         </select>
         ${isMixedGroup ? `
-          <div class="flex items-center gap-1">
-            <select class="select-male-b bg-slate-950 border border-purple-700/60 rounded-lg px-1.5 py-0.5 text-purple-200 text-[10px] font-medium max-w-[160px] focus:outline-none focus:border-purple-400" title="Chọn VĐV Nam đánh Đôi Nam Nữ">
+          <div class="flex items-center gap-1.5">
+            <select class="select-male-b flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-cyan-200 font-semibold focus:outline-none focus:border-cyan-400" title="Chọn VĐV Nam (Nữ cố định)">
               ${maleOptionsB}
             </select>
-            <span class="fixed-female-b text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap" title="VĐV Nữ cố định của đội">Nữ: ${femaleB}</span>
+            <span class="fixed-female-b text-slate-300 font-medium whitespace-nowrap shrink-0" title="VĐV Nữ cố định">/ ${femaleB}</span>
           </div>
         ` : ''}
       </div>
@@ -289,13 +289,11 @@ function renderAdminSchedule() {
 
       if (maleSelect && typeof buildMixedMaleOptionsHtml === 'function') {
         const prevRole = maleSelect.value;
-        maleSelect.innerHTML = buildMixedMaleOptionsHtml(newTeamId, prevRole, true);
+        maleSelect.innerHTML = buildMixedMaleOptionsHtml(newTeamId, prevRole, false);
       }
       if (femaleSpan) {
         const femaleName = getTeamFemaleName(teamsMap, newTeamId);
-        femaleSpan.textContent = femaleSpan.classList.contains('whitespace-nowrap') && femaleSpan.textContent.includes('cố định')
-          ? `Nữ cố định: ${femaleName}`
-          : `Nữ: ${femaleName}`;
+        femaleSpan.textContent = `/ ${femaleName}`;
       }
     });
   });

@@ -141,13 +141,13 @@ function buildMixedMaleOptionsHtml(teamId, selectedRole = "", includeFemaleNote 
   const { mA, ma, mb } = getTeamMembersByRole(team);
   const femaleLabel = (includeFemaleNote && mb.name) ? ` + ${mb.name}` : '';
   const defaultLabel = includeFemaleNote && mb.name
-    ? `-- Cả 2 Nam (${mb.name}) --`
-    : '-- Cả 2 Nam --';
+    ? `Cả 2 Nam (${mb.name})`
+    : 'Cả 2 Nam';
 
   return `
     <option value="" ${!selectedRole ? 'selected' : ''}>${defaultLabel}</option>
-    ${mA.name ? `<option value="A" ${selectedRole === 'A' ? 'selected' : ''}>Nam A: ${mA.name}${femaleLabel}</option>` : ''}
-    ${ma.name ? `<option value="a" ${selectedRole === 'a' ? 'selected' : ''}>Nam a: ${ma.name}${femaleLabel}</option>` : ''}
+    ${mA.name ? `<option value="A" ${selectedRole === 'A' ? 'selected' : ''}>Nam: ${mA.name}${femaleLabel}</option>` : ''}
+    ${ma.name ? `<option value="a" ${selectedRole === 'a' ? 'selected' : ''}>Nam: ${ma.name}${femaleLabel}</option>` : ''}
   `;
 }
 
