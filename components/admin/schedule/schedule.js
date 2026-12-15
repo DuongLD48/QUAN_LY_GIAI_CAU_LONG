@@ -4,6 +4,108 @@
  * =========================================================================
  */
 
+function getTeamFemaleName(teamsMap, teamId) {
+  const normId = typeof normalizeTeamId === 'function' ? normalizeTeamId(teamId) : teamId;
+  const team = normId ? teamsMap[normId] : null;
+  if (!team) return '?';
+  if (typeof getTeamMembersByRole === 'function') {
+    return getTeamMembersByRole(team).mb?.name || '?';
+  }
+  const mb = (team.members || []).find(mem => mem.role === 'b') || (team.members || [])[2];
+  return mb?.name || '?';
+}
+
+function renderScheduleGroupPairHtml(m, teams, teamsMap, isMobile) {
+  const isMixedGroup = typeof isGroupMixedMatch === 'function'
+    ? isGroupMixedMatch(m)
+    : (m.stage === 'group' && m.category === 'mixed');
+
+  const buildTeamOptions = (selectedId) => teams.map(t => {
+    const labelName = (m.category === 'men' && t.menName) ? t.menName : t.name;
+    return `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${t.code} - ${labelName}</option>`;
+  }).join('');
+
+  const maleOptionsA = isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function'
+    ? buildMixedMaleOptionsHtml(m.teamA, m.maleRoleA || '', true)
+    : '';
+  const maleOptionsB = isMixedGroup && typeof buildMixedMaleOptionsHtml === 'function'
+    ? buildMixedMaleOptionsHtml(m.teamB, m.maleRoleB || '', true)
+    : '';
+  const femaleA = isMixedGroup ? getTeamFemaleName(teamsMap, m.teamA) : '';
+  const femaleB = isMixedGroup ? getTeamFemaleName(teamsMap, m.teamB) : '';
+
+  if (isMobile) {
+    return `
+      <div class="space-y-2">
+        <div class="space-y-1">
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 w-8 font-bold">Đội A:</span>
+            <select class="select-team-a flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
+              ${buildTeamOptions(m.teamA)}
+            </select>
+          </div>
+          ${isMixedGroup ? `
+            <div class="flex items-center gap-1.5 pl-9 flex-wrap">
+              <select class="select-male-a flex-1 min-w-[140px] bg-slate-900 border border-purple-700/60 rounded-lg px-2 py-1 text-purple-200 text-[11px] font-medium focus:outline-none focus:border-purple-400">
+                ${maleOptionsA}
+              </select>
+              <span class="fixed-female-a text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap">Nữ cố định: ${femaleA}</span>
+            </div>
+          ` : ''}
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-slate-400 w-8 font-bold">Đội B:</span>
+            <select class="select-team-b flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
+              ${buildTeamOptions(m.teamB)}
+            </select>
+          </div>
+          ${isMixedGroup ? `
+            <div class="flex items-center gap-1.5 pl-9 flex-wrap">
+              <select class="select-male-b flex-1 min-w-[140px] bg-slate-900 border border-purple-700/60 rounded-lg px-2 py-1 text-purple-200 text-[11px] font-medium focus:outline-none focus:border-purple-400">
+                ${maleOptionsB}
+              </select>
+              <span class="fixed-female-b text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap">Nữ cố định: ${femaleB}</span>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="flex items-start gap-2">
+      <div class="space-y-1">
+        <select class="select-team-a bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
+          ${buildTeamOptions(m.teamA)}
+        </select>
+        ${isMixedGroup ? `
+          <div class="flex items-center gap-1">
+            <select class="select-male-a bg-slate-950 border border-purple-700/60 rounded-lg px-1.5 py-0.5 text-purple-200 text-[10px] font-medium max-w-[160px] focus:outline-none focus:border-purple-400" title="Chọn VĐV Nam đánh Đôi Nam Nữ">
+              ${maleOptionsA}
+            </select>
+            <span class="fixed-female-a text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap" title="VĐV Nữ cố định của đội">Nữ: ${femaleA}</span>
+          </div>
+        ` : ''}
+      </div>
+      <span class="text-slate-400 font-bold pt-1">vs</span>
+      <div class="space-y-1">
+        <select class="select-team-b bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
+          ${buildTeamOptions(m.teamB)}
+        </select>
+        ${isMixedGroup ? `
+          <div class="flex items-center gap-1">
+            <select class="select-male-b bg-slate-950 border border-purple-700/60 rounded-lg px-1.5 py-0.5 text-purple-200 text-[10px] font-medium max-w-[160px] focus:outline-none focus:border-purple-400" title="Chọn VĐV Nam đánh Đôi Nam Nữ">
+              ${maleOptionsB}
+            </select>
+            <span class="fixed-female-b text-[10px] text-pink-300 bg-pink-950/60 border border-pink-700/50 px-1.5 py-0.5 rounded font-semibold whitespace-nowrap" title="VĐV Nữ cố định của đội">Nữ: ${femaleB}</span>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function renderAdminSchedule() {
   const container = document.getElementById('admin-schedule-table-container');
   if (!container) return;
@@ -12,7 +114,8 @@ function renderAdminSchedule() {
   const rawMatches = Object.values(tData.matches || {});
   const matches = rawMatches.map(m => window.sanitizeMatch ? window.sanitizeMatch(m) : m)
     .sort((a, b) => (a.matchNo || 0) - (b.matchNo || 0));
-  const teams = Object.values(tData.teams || {});
+  const teamsMap = tData.teams || {};
+  const teams = Object.values(teamsMap);
 
   let html = `
     <!-- DESKTOP TABLE VIEW (md+) -->
@@ -79,23 +182,7 @@ function renderAdminSchedule() {
               <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-mono text-xs shrink-0">${teamBObj.code}</span>
               <span class="text-white text-xs truncate" title="${teamBObj.name}">${teamBObj.name}</span>
             </div>
-          ` : `
-            <div class="flex items-center gap-1.5">
-              <select class="select-team-a bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
-                ${teams.map(t => {
-                  const labelName = (m.category === 'men' && t.menName) ? t.menName : t.name;
-                  return `<option value="${t.id}" ${t.id === m.teamA ? 'selected' : ''}>${t.code} - ${labelName}</option>`;
-                }).join('')}
-              </select>
-              <span class="text-slate-400 font-bold">vs</span>
-              <select class="select-team-b bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs font-medium max-w-[160px] focus:outline-none">
-                ${teams.map(t => {
-                  const labelName = (m.category === 'men' && t.menName) ? t.menName : t.name;
-                  return `<option value="${t.id}" ${t.id === m.teamB ? 'selected' : ''}>${t.code} - ${labelName}</option>`;
-                }).join('')}
-              </select>
-            </div>
-          `}
+          ` : renderScheduleGroupPairHtml(m, teams, teamsMap, false)}
         </td>
         <td class="py-2.5 px-3">
           <select class="select-match-status bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold text-xs focus:outline-none">
@@ -178,28 +265,7 @@ function renderAdminSchedule() {
               <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs shrink-0">${teamBObj.code}</span>
               <span class="text-white text-xs truncate flex-1 min-w-0 text-right">${teamBObj.name}</span>
             </div>
-          ` : `
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-1">
-                <span class="text-[10px] text-slate-400 w-8 font-bold">Đội A:</span>
-                <select class="select-team-a flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
-                  ${teams.map(t => {
-                    const labelName = (m.category === 'men' && t.menName) ? t.menName : t.name;
-                    return `<option value="${t.id}" ${t.id === m.teamA ? 'selected' : ''}>${t.code} - ${labelName}</option>`;
-                  }).join('')}
-                </select>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-[10px] text-slate-400 w-8 font-bold">Đội B:</span>
-                <select class="select-team-b flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-xs font-medium focus:outline-none min-w-0">
-                  ${teams.map(t => {
-                    const labelName = (m.category === 'men' && t.menName) ? t.menName : t.name;
-                    return `<option value="${t.id}" ${t.id === m.teamB ? 'selected' : ''}>${t.code} - ${labelName}</option>`;
-                  }).join('')}
-                </select>
-              </div>
-            </div>
-          `}
+          ` : renderScheduleGroupPairHtml(m, teams, teamsMap, true)}
         </div>
 
         <button class="btn-save-schedule w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition shadow-sm flex items-center justify-center gap-1.5 mt-1" data-match-id="${m.id}">
@@ -211,6 +277,28 @@ function renderAdminSchedule() {
 
   html += `</div>`;
   container.innerHTML = html;
+
+  container.querySelectorAll('.select-team-a, .select-team-b').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const row = sel.closest('.schedule-row');
+      if (!row) return;
+      const isA = sel.classList.contains('select-team-a');
+      const maleSelect = row.querySelector(isA ? '.select-male-a' : '.select-male-b');
+      const femaleSpan = row.querySelector(isA ? '.fixed-female-a' : '.fixed-female-b');
+      const newTeamId = sel.value;
+
+      if (maleSelect && typeof buildMixedMaleOptionsHtml === 'function') {
+        const prevRole = maleSelect.value;
+        maleSelect.innerHTML = buildMixedMaleOptionsHtml(newTeamId, prevRole, true);
+      }
+      if (femaleSpan) {
+        const femaleName = getTeamFemaleName(teamsMap, newTeamId);
+        femaleSpan.textContent = femaleSpan.classList.contains('whitespace-nowrap') && femaleSpan.textContent.includes('cố định')
+          ? `Nữ cố định: ${femaleName}`
+          : `Nữ: ${femaleName}`;
+      }
+    });
+  });
 
   container.querySelectorAll('.btn-save-schedule').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -225,10 +313,14 @@ function renderAdminSchedule() {
       const updateData = { time, court, status };
       const selectA = row.querySelector('.select-team-a');
       const selectB = row.querySelector('.select-team-b');
+      const selectMaleA = row.querySelector('.select-male-a');
+      const selectMaleB = row.querySelector('.select-male-b');
       if (selectA && selectB) {
         updateData.teamA = selectA.value;
         updateData.teamB = selectB.value;
       }
+      if (selectMaleA) updateData.maleRoleA = selectMaleA.value;
+      if (selectMaleB) updateData.maleRoleB = selectMaleB.value;
 
       try {
         const updateFn = window.updateMatchSchedule || (typeof updateMatchSchedule !== 'undefined' ? updateMatchSchedule : null);

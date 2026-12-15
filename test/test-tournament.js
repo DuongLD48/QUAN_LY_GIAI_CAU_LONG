@@ -8,7 +8,9 @@
  */
 
 import dataPkg from '../js/data.js';
-const { DEFAULT_TEAMS, DEFAULT_MATCHES, DEFAULT_SETTINGS, getInitialDatabaseData } = dataPkg;
+import utilsPkg from '../js/utils.js';
+const { DEFAULT_TEAMS, DEFAULT_MATCHES, DEFAULT_SETTINGS, getInitialDatabaseData, sanitizeMatch } = dataPkg;
+const { getTeamDisplay, getPlayerNameLines, buildMixedMaleOptionsHtml, isGroupMixedMatch } = utilsPkg;
 
 let passedTests = 0;
 let totalTests = 0;
@@ -248,6 +250,37 @@ testData.matches["M24"] = {
 };
 
 assert(testData.matches["M24"].winner === "X1", "Xác định nhà Vô Địch: Đội X1 (Toàn - Trung cute - Ngân) 🏆");
+
+// ==========================================
+// TEST 6: CHỌN VĐV NAM CHO ĐÔI NAM NỮ VÒNG BẢNG (NỮ CỐ ĐỊNH)
+// ==========================================
+console.log("\n👉 Test 6: Kiểm thử chọn VĐV Nam cho Đôi Nam Nữ vòng bảng (VĐV Nữ cố định)...");
+const freshData = getInitialDatabaseData();
+globalThis.tournamentData = freshData;
+
+const m01Sanitized = sanitizeMatch({ ...freshData.matches["M01"], maleRoleA: "A", maleRoleB: "a" }, "M01");
+assert(m01Sanitized.maleRoleA === "A" && m01Sanitized.maleRoleB === "a", "sanitizeMatch giữ nguyên maleRoleA/maleRoleB cho trận Đôi Nam Nữ vòng bảng (#1).");
+
+const m21Sanitized = sanitizeMatch({ ...freshData.matches["M21"], maleRoleA: "A" }, "M21");
+assert(m21Sanitized.maleRoleA === "", "sanitizeMatch không áp dụng maleRole cho trận Đôi Nam (#21).");
+assert(isGroupMixedMatch(m01Sanitized) === true && isGroupMixedMatch(m21Sanitized) === false, "isGroupMixedMatch phân biệt đúng Đôi Nam Nữ vòng bảng.");
+
+const dispA = getTeamDisplay("X1", "Đội A", m01Sanitized.category, m01Sanitized, false);
+const dispB = getTeamDisplay("X2", "Đội B", m01Sanitized.category, m01Sanitized, true);
+assert(dispA.name === "Toàn / Ngân", `Đội X1 chọn Nam A hiển thị đúng: "${dispA.name}"`);
+assert(dispB.name === "Bảo bối / Trúc", `Đội X2 chọn Nam a hiển thị đúng: "${dispB.name}"`);
+
+const linesA = getPlayerNameLines(dispA, "mixed");
+const linesB = getPlayerNameLines(dispB, "mixed");
+assert(linesA.line1 === "Toàn" && linesA.line2 === "Ngân", "getPlayerNameLines giữ Nữ cố định (Ngân) và chỉ hiện Nam A đã chọn (Toàn).");
+assert(linesB.line1 === "Bảo bối" && linesB.line2 === "Trúc", "getPlayerNameLines giữ Nữ cố định (Trúc) và chỉ hiện Nam a đã chọn (Bảo bối).");
+
+const dispUnset = getTeamDisplay("X1", "Đội A", "mixed", freshData.matches["M01"], false);
+const linesUnset = getPlayerNameLines(dispUnset, "mixed");
+assert(linesUnset.line1 === "Toàn / Trung cute" && linesUnset.line2 === "Ngân", "Khi chưa chọn Nam, vẫn hiển thị mặc định cả 2 Nam và Nữ cố định.");
+
+const optsHtml = buildMixedMaleOptionsHtml("X1", "a", true);
+assert(optsHtml.includes('value="A"') && optsHtml.includes('value="a" selected') && optsHtml.includes("Ngân"), "buildMixedMaleOptionsHtml tạo đủ lựa chọn Nam A / Nam a kèm tên Nữ cố định.");
 
 console.log("\n=================================================");
 console.log(`🎉 TẤT CẢ ${passedTests}/${totalTests} BÀI KIỂM THỬ ĐỀU THÀNH CÔNG RỰC RỠ!`);

@@ -283,8 +283,12 @@ async function seedDatabase(customData = null) {
   return data;
 }
 
+function getCurrentMutableData() {
+  return latestData || getLocalData() || getFallbackInitialData();
+}
+
 async function updateMatchScore(matchId, matchUpdate) {
-  const curData = getFallbackInitialData();
+  const curData = getCurrentMutableData();
   const updatedMatches = {
     ...(curData.matches || {}),
     [matchId]: {
@@ -308,7 +312,7 @@ async function updateMatchScore(matchId, matchUpdate) {
 }
 
 async function updateTeam(teamId, teamData) {
-  const curData = getFallbackInitialData();
+  const curData = getCurrentMutableData();
   const updatedTeams = {
     ...(curData.teams || {}),
     [teamId]: {
@@ -332,7 +336,7 @@ async function updateTeam(teamId, teamData) {
 }
 
 async function updateMatchSchedule(matchId, scheduleData) {
-  const curData = getFallbackInitialData();
+  const curData = getCurrentMutableData();
   const updatedMatches = {
     ...(curData.matches || {}),
     [matchId]: {
@@ -356,7 +360,7 @@ async function updateMatchSchedule(matchId, scheduleData) {
 }
 
 async function updateSettings(newSettings) {
-  const curData = getFallbackInitialData();
+  const curData = getCurrentMutableData();
   const updatedSettings = {
     ...(curData.settings || {}),
     ...newSettings,

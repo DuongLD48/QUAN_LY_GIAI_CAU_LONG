@@ -285,6 +285,9 @@ function sanitizeMatch(rawMatch, key) {
   const matchNo = (rawMatch && rawMatch.matchNo) || def.matchNo || (id ? Number(String(id).replace(/\D/g, '')) : 0);
 
   const isKnockout = ['M41','M42','M43','M44','M45','M46','M47','M48','M49','M50','M51','M52'].includes(id);
+  const stage = isKnockout ? (def.stage || "semi_final") : ((rawMatch && rawMatch.stage) || def.stage || "group");
+  const category = isKnockout ? (def.category || "mixed") : ((rawMatch && rawMatch.category) || def.category || "mixed");
+  const isGroupMixed = stage === "group" && category === "mixed";
 
   return {
     ...def,
@@ -295,11 +298,13 @@ function sanitizeMatch(rawMatch, key) {
     time: (rawMatch && rawMatch.time) || def.time || "12:00",
     code: isKnockout ? (def.code || id) : ((rawMatch && rawMatch.code) || def.code || id),
     subType: isKnockout ? (def.subType || "") : ((rawMatch && rawMatch.subType) || def.subType || ""),
-    category: isKnockout ? (def.category || "mixed") : ((rawMatch && rawMatch.category) || def.category || "mixed"),
-    stage: isKnockout ? (def.stage || "semi_final") : ((rawMatch && rawMatch.stage) || def.stage || "group"),
+    category: category,
+    stage: stage,
     group: (rawMatch && rawMatch.group) || def.group || null,
     teamA: (rawMatch && rawMatch.teamA !== undefined) ? rawMatch.teamA : def.teamA,
     teamB: (rawMatch && rawMatch.teamB !== undefined) ? rawMatch.teamB : def.teamB,
+    maleRoleA: isGroupMixed ? ((rawMatch && rawMatch.maleRoleA !== undefined) ? rawMatch.maleRoleA : (def.maleRoleA || "")) : "",
+    maleRoleB: isGroupMixed ? ((rawMatch && rawMatch.maleRoleB !== undefined) ? rawMatch.maleRoleB : (def.maleRoleB || "")) : "",
     placeholderA: isKnockout ? (def.placeholderA || "Đội A") : ((rawMatch && rawMatch.placeholderA) || def.placeholderA || "Đội A"),
     placeholderB: isKnockout ? (def.placeholderB || "Đội B") : ((rawMatch && rawMatch.placeholderB) || def.placeholderB || "Đội B"),
     label: isKnockout ? (def.label || "") : ((rawMatch && rawMatch.label) || def.label || "")

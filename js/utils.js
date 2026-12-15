@@ -111,6 +111,47 @@ function resolveKnockoutTeamId(match, isTeamB = false) {
 }
 
 /**
+ * Lấy 3 thành viên theo vai trò chuẩn của Đội (Nam A, Nam a, Nữ b)
+ */
+function getTeamMembersByRole(team) {
+  const members = (team && Array.isArray(team.members)) ? team.members : [];
+  const mA = members.find(m => m.role === 'A') || members[0] || { name: "" };
+  const ma = members.find(m => m.role === 'a') || members[1] || { name: "" };
+  const mb = members.find(m => m.role === 'b') || members[2] || { name: "" };
+  return { mA, ma, mb };
+}
+
+/**
+ * Kiểm tra trận đấu có phải Đôi Nam Nữ vòng bảng (#1 - #40) hay không
+ */
+function isGroupMixedMatch(match) {
+  return Boolean(match && match.stage === 'group' && match.category === 'mixed');
+}
+
+/**
+ * Tạo HTML options cho dropdown chọn VĐV Nam (với VĐV Nữ cố định) trong trận Đôi Nam Nữ vòng bảng
+ */
+function buildMixedMaleOptionsHtml(teamId, selectedRole = "", includeFemaleNote = false) {
+  const teams = (typeof tournamentData !== 'undefined' && tournamentData.teams) ? tournamentData.teams : {};
+  const normId = normalizeTeamId(teamId);
+  const team = normId ? teams[normId] : null;
+  if (!team) {
+    return '<option value="">-- Chọn Nam --</option>';
+  }
+  const { mA, ma, mb } = getTeamMembersByRole(team);
+  const femaleLabel = (includeFemaleNote && mb.name) ? ` + ${mb.name}` : '';
+  const defaultLabel = includeFemaleNote && mb.name
+    ? `-- Cả 2 Nam (${mb.name}) --`
+    : '-- Cả 2 Nam --';
+
+  return `
+    <option value="" ${!selectedRole ? 'selected' : ''}>${defaultLabel}</option>
+    ${mA.name ? `<option value="A" ${selectedRole === 'A' ? 'selected' : ''}>Nam A: ${mA.name}${femaleLabel}</option>` : ''}
+    ${ma.name ? `<option value="a" ${selectedRole === 'a' ? 'selected' : ''}>Nam a: ${ma.name}${femaleLabel}</option>` : ''}
+  `;
+}
+
+/**
  * Lấy đối tượng thông tin hiển thị của đội (Code, Name, MembersText...)
  */
 function getTeamDisplay(teamId, placeholder = "Chưa xác định", category = null, match = null, isTeamB = false) {
@@ -127,19 +168,20 @@ function getTeamDisplay(teamId, placeholder = "Chưa xác định", category = n
       code: "?",
       name: placeholder,
       group: "X",
-      membersText: ""
+      membersText: "",
+      selectedMaleRole: ""
     };
   }
 
   const team = teams[effectiveTeamId];
-  const members = team.members || [];
-  const mA = members.find(m => m.role === 'A') || members[0] || { name: "" };
-  const ma = members.find(m => m.role === 'a') || members[1] || { name: "" };
-  const mb = members.find(m => m.role === 'b') || members[2] || { name: "" };
+  const { mA, ma, mb } = getTeamMembersByRole(team);
 
   const subType = match?.subType || "";
   const matchCode = match?.code || "";
   const cat = category || match?.category;
+  const selectedMaleRole = (match && match.stage === 'group' && cat === 'mixed')
+    ? (isTeamB ? (match.maleRoleB || "") : (match.maleRoleA || ""))
+    : "";
 
   let displayName = team.name;
 
@@ -149,6 +191,12 @@ function getTeamDisplay(teamId, placeholder = "Chưa xác định", category = n
   } else if (subType === 'ab' || matchCode.includes('ab')) {
     if (ma.name && mb.name) displayName = `${ma.name} / ${mb.name}`;
     else if (team.mixedName) displayName = team.mixedName;
+  } else if (selectedMaleRole === 'A') {
+    if (mA.name && mb.name) displayName = `${mA.name} / ${mb.name}`;
+    else if (mA.name) displayName = mA.name;
+  } else if (selectedMaleRole === 'a') {
+    if (ma.name && mb.name) displayName = `${ma.name} / ${mb.name}`;
+    else if (ma.name) displayName = ma.name;
   } else if (subType === 'Aa' || matchCode.includes('Aa') || cat === 'men') {
     if (team.menName) displayName = team.menName;
     else if (mA.name && ma.name) displayName = `${mA.name} - ${ma.name}`;
@@ -161,7 +209,8 @@ function getTeamDisplay(teamId, placeholder = "Chưa xác định", category = n
   return {
     ...team,
     name: displayName,
-    membersText
+    membersText,
+    selectedMaleRole
   };
 }
 
@@ -180,7 +229,14 @@ function getPlayerNameLines(teamInfo, category = null) {
     const womenMembers = team.members.filter(m => m.role === 'b');
 
     if (matchCategory === 'mixed') {
-      const line1 = menMembers.map(m => m.name).join(' / ') || team.menName || "";
+      const selectedRole = teamInfo.selectedMaleRole;
+      let displayedMen = menMembers;
+      if (selectedRole === 'A' || selectedRole === 'a') {
+        const chosen = team.members.find(m => m.role === selectedRole)
+          || (selectedRole === 'A' ? menMembers[0] : menMembers[1]);
+        if (chosen) displayedMen = [chosen];
+      }
+      const line1 = displayedMen.map(m => m.name).join(' / ') || team.menName || "";
       const line2 = womenMembers.map(m => m.name).join(' / ') || "";
       return { line1, line2 };
     } else {
@@ -284,9 +340,27 @@ if (typeof window !== 'undefined') {
   window.normalizeTeamId = normalizeTeamId;
   window.getTeam3MembersText = getTeam3MembersText;
   window.resolveKnockoutTeamId = resolveKnockoutTeamId;
+  window.getTeamMembersByRole = getTeamMembersByRole;
+  window.isGroupMixedMatch = isGroupMixedMatch;
+  window.buildMixedMaleOptionsHtml = buildMixedMaleOptionsHtml;
   window.getTeamDisplay = getTeamDisplay;
   window.getPlayerNameLines = getPlayerNameLines;
   window.getKnockoutSubMatchPair = getKnockoutSubMatchPair;
   window.getSubMatchWinner = getSubMatchWinner;
   window.showToast = showToast;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    normalizeTeamId,
+    getTeam3MembersText,
+    resolveKnockoutTeamId,
+    getTeamMembersByRole,
+    isGroupMixedMatch,
+    buildMixedMaleOptionsHtml,
+    getTeamDisplay,
+    getPlayerNameLines,
+    getKnockoutSubMatchPair,
+    getSubMatchWinner
+  };
 }

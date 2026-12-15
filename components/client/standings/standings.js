@@ -187,8 +187,10 @@ function renderStandings() {
         const namesA = getPlayerNameLines(teamA, m.category);
         const namesB = getPlayerNameLines(teamB, m.category);
 
-        const poolA = [teamA.code, teamA.name, namesA.line1, namesA.line2, (teamA.members || []).map(mem => mem.name).join(' ')].join(' ').toLowerCase();
-        const poolB = [teamB.code, teamB.name, namesB.line1, namesB.line2, (teamB.members || []).map(mem => mem.name).join(' ')].join(' ').toLowerCase();
+        const membersPoolA = teamA.selectedMaleRole ? '' : (teamA.members || []).map(mem => mem.name).join(' ');
+        const membersPoolB = teamB.selectedMaleRole ? '' : (teamB.members || []).map(mem => mem.name).join(' ');
+        const poolA = [teamA.code, teamA.name, namesA.line1, namesA.line2, membersPoolA].join(' ').toLowerCase();
+        const poolB = [teamB.code, teamB.name, namesB.line1, namesB.line2, membersPoolB].join(' ').toLowerCase();
         const matchPool = [m.id, `m${m.matchNo}`, `#${m.matchNo}`, `sân ${m.court}`, m.time, poolA, poolB].join(' ').toLowerCase();
 
         return matchPool.includes(searchQ);
